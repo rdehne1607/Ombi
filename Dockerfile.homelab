@@ -1,0 +1,2 @@
+FROM ghcr.io/rdehne1607/ombi:library-keys-20261220@sha256:59db95acecd769596247d55c917ecc080d717e5264a304a49719911bfdddb709
+COPY Ombi.dll library-requests.html /app/

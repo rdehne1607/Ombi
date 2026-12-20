@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Library requests · Ombi</title>
+<style>body{background:#171c26;color:#f1f4fa;font:17px system-ui;margin:6vh auto;max-width:750px;padding:1rem}form{display:grid;gap:.8rem}label{display:grid;gap:.3rem}a{color:#87d4f0}input,select,button{font:inherit;border-radius:.5rem;border:1px solid #526277;padding:.65rem;background:#242e40;color:inherit}button{background:#006081;cursor:pointer}pre{white-space:pre-wrap}</style>
+<a href="/">Back to Ombi</a><h1>Library requests</h1>
+<p>Sign in to Ombi first. Search by title and choose an ID from the results. Subtitle requests use the movie or episode ID from the media manager.</p>
+<form><select aria-label="Request type" name="kind"><option value="book">Book</option><option value="music">Music artist</option><option value="anime-film">Anime film</option><option value="anime-series">Anime series</option><option value="movie-subtitle">Movie subtitles</option><option value="episode-subtitle">Episode subtitles</option></select>
+<label>Title<input name="title" maxlength="180"></label><button value="search">Search and check availability</button>
+<label>Catalog or manager ID<input name="id"></label><label>Sonarr series ID for episode subtitles<input name="seriesId" type="number" min="1"></label>
+<label>Subtitle language code<input name="language" value="en" maxlength="2"></label>
+<button value="request">Submit request</button></form><pre aria-live="polite"></pre>
+<script>
+document.querySelector("form").onsubmit=async e=>{
+ e.preventDefault();
+ const out=document.querySelector("pre"), data=Object.fromEntries(new FormData(e.target));
+ data.seriesId=Number(data.seriesId);
+ const token=localStorage.getItem("token");
+ if(!token){out.textContent="Sign in to Ombi first.";return}
+ out.textContent="Working…";
+ try{
+ const res=await fetch("/api/v1/library-requests/"+e.submitter.value,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify(data)});
+ out.textContent=res.ok?JSON.stringify(await res.json(),null,2):"Request failed ("+res.status+"). Check your permissions and selection.";
+ }catch{out.textContent="Unable to complete the request."}
+}
+</script></html>

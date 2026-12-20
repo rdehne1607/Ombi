@@ -74,6 +74,7 @@ namespace Ombi
             if (action.EndpointMetadata.OfType<Attributes.AdminAttribute>().Any()) return false;
             return action.ControllerName switch
             {
+                "LibraryRequests" => (read && name == "Page") || (HttpMethods.IsPost(method) && name == "Submit"),
                 "Token" => name is "GetToken" or "GetTokenWithPlexToken" or "CompleteMediaLogin"
                     or "OAuth" or "DoesUserRequireAPassword" or "RefreshToken",
                 "Status" => read && name is "GetStatus" or "GetInfo" or "WizardStatus",
