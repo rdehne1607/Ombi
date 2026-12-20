@@ -30,6 +30,7 @@ namespace Ombi
 
         public static async Task Main(string[] args)
         {
+            MediaOAuth.NativeSettings.Load("Ombi");
             Console.Title = "Ombi";
 
             var host = string.Empty;

@@ -1,0 +1,10 @@
+[
+  {
+    "uri": "s3://replace-with-your-bucket/ombi",
+    "mount": "/srv/media/ombi",
+    "cache": "/var/cache/media-s3/ombi",
+    "region": "us-east-1",
+    "cacheGiB": 20,
+    "readOnly": false
+  }
+]

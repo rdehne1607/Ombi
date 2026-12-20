@@ -18,6 +18,9 @@
       </div>
 
       <!-- OAuth selection view -->
+      <a *ngIf="authenticationSettings.mediaLoginEnabled" class="btn-login btn-login--primary" href="oauth/login">
+        Sign in with OpenID Connect
+      </a>
       <div *ngIf="authenticationSettings.enableOAuth && !loginWithOmbi" class="login-body">
         <div class="oauth-buttons">
           <button class="btn-login btn-login--primary" type="button" data-cy="OmbiButton" (click)="loginWithOmbi = true">

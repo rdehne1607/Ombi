@@ -13,11 +13,6 @@ namespace Ombi.Helpers
             return new HashSet<T>(source, comparer);
         }
 
-        public static IEnumerable<T> Shuffle<T>(this IEnumerable<T> source)
-        {
-            return source.Shuffle(new Random());
-        }
-
         public static IEnumerable<T> Shuffle<T>(this IEnumerable<T> source, Random rng)
         {
             if (source == null) throw new ArgumentNullException(nameof(source));

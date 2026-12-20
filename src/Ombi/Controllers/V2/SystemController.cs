@@ -31,12 +31,18 @@ namespace Ombi.Controllers.V2
             return Ok(md);
         }
 
+        private static System.Collections.Generic.IEnumerable<string> LogFiles(string directory)
+        {
+            return MediaStorage.MediaStore.Owns(directory)
+                ? MediaStorage.MediaStore.Entries(directory, false).Where(f => f.EndsWith(".txt"))
+                : Directory.EnumerateFiles(directory, "*.txt", SearchOption.TopDirectoryOnly);
+        }
+
         [HttpGet("logs")]
         public IActionResult GetLogFiles()
         {
             var logsFolder = Path.Combine(string.IsNullOrEmpty(Ombi.Helpers.StartupSingleton.Instance.StoragePath) ? _hosting.ContentRootPath : Helpers.StartupSingleton.Instance.StoragePath, "Logs");
-            var files = Directory
-                .EnumerateFiles(logsFolder, "*.txt", SearchOption.TopDirectoryOnly)
+            var files = LogFiles(logsFolder)
                 .Select(Path.GetFileName)
                 .OrderByDescending(name => name);
 
@@ -47,11 +53,11 @@ namespace Ombi.Controllers.V2
         public async Task<IActionResult> ReadLogFile(string logFileName)
         {
             var logsFolder = Path.Combine(string.IsNullOrEmpty(Ombi.Helpers.StartupSingleton.Instance.StoragePath) ? _hosting.ContentRootPath : Helpers.StartupSingleton.Instance.StoragePath, "Logs");
-            var files = Directory.EnumerateFiles(logsFolder);
+            var files = LogFiles(logsFolder);
             var matchingFile = files.FirstOrDefault(x => Path.GetFileName(x).Equals(logFileName));
             if (matchingFile != null)
             {
-                using var fs = new FileStream(matchingFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                using var fs = MediaStorage.MediaStore.Open(matchingFile);
                 using StreamReader reader = new(fs);
                 return Ok(await reader.ReadToEndAsync());
             }
@@ -62,13 +68,11 @@ namespace Ombi.Controllers.V2
         public IActionResult Download(string logFileName)
         {
             var logsFolder = Path.Combine(string.IsNullOrEmpty(Ombi.Helpers.StartupSingleton.Instance.StoragePath) ? _hosting.ContentRootPath : Helpers.StartupSingleton.Instance.StoragePath, "Logs");
-            var files = Directory.EnumerateFiles(logsFolder);
+            var files = LogFiles(logsFolder);
             var matchingFile = files.FirstOrDefault(x => Path.GetFileName(x).Equals(logFileName));
             if (matchingFile != null)
             {
-                using var fs = new FileStream(matchingFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-                using StreamReader reader = new(fs);
-                return File(reader.BaseStream, "application/octet-stream", logFileName);
+                return File(MediaStorage.MediaStore.Open(matchingFile), "application/octet-stream", logFileName);
             }
             return NotFound();
         }

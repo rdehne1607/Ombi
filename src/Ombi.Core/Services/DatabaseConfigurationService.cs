@@ -33,7 +33,7 @@ public class DatabaseConfigurationService : IDatabaseConfigurationService
         }
 
         var databaseFileLocation = Path.Combine(i.StoragePath, "database.json");
-        if (_fileSystem.FileExists(databaseFileLocation))
+        if (MediaStorage.MediaStore.Owns(databaseFileLocation) ? MediaStorage.MediaStore.Exists(databaseFileLocation) : _fileSystem.FileExists(databaseFileLocation))
         {
             var error = $"The database file at '{databaseFileLocation}' already exists";
             _logger.LogError(error);
@@ -53,7 +53,15 @@ public class DatabaseConfigurationService : IDatabaseConfigurationService
 
         try
         {
-            await File.WriteAllTextAsync(databaseFileLocation, json, token);
+            if (MediaStorage.MediaStore.Owns(databaseFileLocation))
+            {
+                using var writer = new StreamWriter(MediaStorage.MediaStore.Open(databaseFileLocation, FileMode.CreateNew));
+                await writer.WriteAsync(json.AsMemory(), token);
+            }
+            else
+            {
+                await File.WriteAllTextAsync(databaseFileLocation, json, token);
+            }
         }
         catch (Exception e)
         {

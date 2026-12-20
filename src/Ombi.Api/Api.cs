@@ -92,7 +92,8 @@ namespace Ombi.Api
             {
                 AddHeadersBody(request, httpRequestMessage);
 
-                var httpResponseMessage = await _client.SendAsync(httpRequestMessage, cancellationToken);
+                var client = await MediaOAuth.ServiceOAuth.ApplyAsync(httpRequestMessage, cancellationToken) ? MediaOAuth.ServiceOAuth.ResourceClient : _client;
+                var httpResponseMessage = await client.SendAsync(httpRequestMessage, cancellationToken);
 
                 if (!httpResponseMessage.IsSuccessStatusCode)
                 {
@@ -121,7 +122,7 @@ namespace Ombi.Api
                         {
                             using (var req = await httpRequestMessage.Clone())
                             {
-                                return await _client.SendAsync(req, cancellationToken);
+                                return await client.SendAsync(req, cancellationToken);
                             }
                         });
                     }
@@ -216,7 +217,8 @@ namespace Ombi.Api
             {
                 AddHeadersBody(request, httpRequestMessage);
 
-                var httpResponseMessage = await _client.SendAsync(httpRequestMessage);
+                var client = await MediaOAuth.ServiceOAuth.ApplyAsync(httpRequestMessage, CancellationToken.None) ? MediaOAuth.ServiceOAuth.ResourceClient : _client;
+                var httpResponseMessage = await client.SendAsync(httpRequestMessage);
                 if (!httpResponseMessage.IsSuccessStatusCode)
                 {
                     if (!request.IgnoreErrors)
@@ -237,7 +239,8 @@ namespace Ombi.Api
             using (var httpRequestMessage = new HttpRequestMessage(request.HttpMethod, request.FullUri))
             {
                 AddHeadersBody(request, httpRequestMessage);
-                var httpResponseMessage = await _client.SendAsync(httpRequestMessage, token);
+                var client = await MediaOAuth.ServiceOAuth.ApplyAsync(httpRequestMessage, token) ? MediaOAuth.ServiceOAuth.ResourceClient : _client;
+                var httpResponseMessage = await client.SendAsync(httpRequestMessage, token);
                 await LogDebugContent(httpResponseMessage);
                 if (!httpResponseMessage.IsSuccessStatusCode)
                 {

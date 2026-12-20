@@ -6,6 +6,7 @@ using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
@@ -136,6 +137,36 @@ namespace Ombi.Controllers.V1
             return await CreateToken(true, user);
         }
 
+
+        [HttpGet("/oauth/finish")]
+        public async Task<IActionResult> CompleteMediaLogin()
+        {
+            if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("MEDIA_OAUTH_LOGIN_ID")))
+            {
+                return NotFound();
+            }
+
+            var ticket = await HttpContext.AuthenticateAsync("MediaTicket");
+            await HttpContext.SignOutAsync("MediaTicket");
+            if (!ticket.Succeeded || ticket.Principal.FindFirst("identifier")?.Value != Environment.GetEnvironmentVariable("MEDIA_OAUTH_SUBJECT"))
+            {
+                return Unauthorized();
+            }
+
+            var id = Environment.GetEnvironmentVariable("MEDIA_OAUTH_USER_ID");
+            var user = string.IsNullOrWhiteSpace(id) ? null : await _userManager.FindByIdAsync(id);
+            if (user == null || await _userManager.IsLockedOutAsync(user) ||
+                await CreateToken(false, user) is not OkObjectResult { Value: Token token })
+            {
+                return Unauthorized();
+            }
+
+            Response.Headers["Cache-Control"] = "no-store";
+            Response.Headers["Referrer-Policy"] = "no-referrer";
+            var nonce = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(24));
+            Response.Headers["Content-Security-Policy"] = $"default-src 'none'; script-src 'nonce-{nonce}'; frame-ancestors 'none'";
+            return Content($"<script nonce='{nonce}'>localStorage.setItem('id_token','{token.AccessToken}');location.replace('../');</script>", "text/html");
+        }
 
         private async Task<IActionResult> CreateToken(bool rememberMe, OmbiUser user)
         {

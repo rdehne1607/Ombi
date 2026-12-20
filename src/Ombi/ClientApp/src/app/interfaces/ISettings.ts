@@ -239,6 +239,7 @@ export interface IIssueSettings extends ISettings {
 }
 
 export interface IAuthenticationSettings extends ISettings {
+  mediaLoginEnabled?: boolean;
   allowNoPassword: boolean;
   // Password
 

@@ -92,10 +92,27 @@ namespace Ombi.Extensions
 
             var databaseFileLocation = Path.Combine(i.StoragePath, "database.json");
 
-            var configuration = new DatabaseConfiguration(i.StoragePath);
-            if (File.Exists(databaseFileLocation))
+            // Keep SQLite locking and WAL files off an object-backed --storage directory.
+            var sqlitePath = Environment.GetEnvironmentVariable("OMBI_SQLITE_PATH");
+            if (MediaStorage.MediaStore.Owns(i.StoragePath) && (string.IsNullOrWhiteSpace(sqlitePath) || MediaStorage.MediaStore.Owns(sqlitePath)))
             {
-                var databaseJson = File.ReadAllText(databaseFileLocation);
+                throw new InvalidOperationException("Set OMBI_SQLITE_PATH to a local directory for S3 storage.");
+            }
+
+            if (!string.IsNullOrWhiteSpace(sqlitePath))
+            {
+                if (!Path.IsPathFullyQualified(sqlitePath))
+                {
+                    throw new InvalidOperationException("OMBI_SQLITE_PATH must be an absolute local path.");
+                }
+
+                Directory.CreateDirectory(sqlitePath);
+            }
+
+            var configuration = new DatabaseConfiguration(string.IsNullOrWhiteSpace(sqlitePath) ? i.StoragePath : sqlitePath);
+            if (MediaStorage.MediaStore.Exists(databaseFileLocation))
+            {
+                var databaseJson = MediaStorage.MediaStore.ReadText(databaseFileLocation);
                 if (string.IsNullOrEmpty(databaseJson))
                 {
                     throw new Exception("Found 'database.json' but it was empty!");

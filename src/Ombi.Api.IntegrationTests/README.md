@@ -58,7 +58,7 @@ cd src
 dotnet test Ombi.Api.IntegrationTests/Ombi.Api.IntegrationTests.csproj -c Release
 ```
 
-The tests target `net8.0` and run as part of the solution-wide `dotnet test` in
+The tests target `net10.0` and run as part of the solution-wide `dotnet test` in
 CI. On a Linux distro whose RID-specific apphost pack is unavailable locally,
 add `-p:UseAppHost=false` (only needed to build the referenced `Ombi` host
 project locally; CI is unaffected).

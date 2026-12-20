@@ -12,6 +12,7 @@ namespace Ombi.Settings.Settings.Models
         public bool RequireLowercase { get; set; }
         public bool RequireNonAlphanumeric { get; set; }
         public bool RequireUppercase { get; set; }
+        public bool MediaLoginEnabled => !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("MEDIA_OAUTH_LOGIN_ID"));
         public bool EnableOAuth { get; set; } // Plex OAuth
         public bool EnableHeaderAuth { get; set; } // Header SSO
         public string HeaderAuthVariable { get; set; } // Header SSO

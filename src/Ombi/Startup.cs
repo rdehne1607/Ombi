@@ -44,12 +44,11 @@ namespace Ombi
                 .AddEnvironmentVariables();
             Configuration = builder.Build();
 
-            ILogger config = new LoggerConfiguration()
-                .ReadFrom.Configuration(Configuration)
-                .WriteTo.File(Path.Combine(StoragePath.StoragePath.IsNullOrEmpty() ? env.ContentRootPath : StoragePath.StoragePath, "Logs", "log.txt"), rollingInterval: RollingInterval.Day)
-                .CreateLogger();
-
-            Log.Logger = config;
+            var logs = Path.Combine(StoragePath.StoragePath.IsNullOrEmpty() ? env.ContentRootPath : StoragePath.StoragePath, "Logs");
+            var logger = new LoggerConfiguration().ReadFrom.Configuration(Configuration);
+            Log.Logger = MediaStorage.MediaStore.Owns(logs)
+                ? logger.WriteTo.Sink(new ObjectLogSink(logs)).CreateLogger()
+                : logger.WriteTo.File(Path.Combine(logs, "log.txt"), rollingInterval: RollingInterval.Day).CreateLogger();
         }
 
         public IConfigurationRoot Configuration { get; }
@@ -85,6 +84,7 @@ namespace Ombi
             services.AddHttpClient();
 
             services.AddJwtAuthentication();
+            MediaOAuth.BrowserOAuth.Register(services);
 
             services.AddMvc()
                 .AddNewtonsoftJson(x => {
@@ -168,9 +168,23 @@ namespace Ombi
 
             app.UseMiddleware<ErrorHandlingMiddleware>();
             app.UseMiddleware<ApiKeyMiddlewear>();
+            MediaOAuth.NativeSettings.Use(app);
             app.UseRouting();
 
             app.UseAuthentication();
+            app.Use(async (context, next) =>
+            {
+                // Never forward a valid local Ombi session token to the provider.
+                if (context.Request.Path.StartsWithSegments("/api") && context.User.Identity?.IsAuthenticated != true &&
+                    await MediaOAuth.ServiceOAuth.AcceptAsync(context.Request.Headers["Authorization"].ToString(), context.RequestAborted))
+                {
+                    context.User = new System.Security.Principal.GenericPrincipal(
+                        new System.Security.Principal.GenericIdentity("API"), new[] { "Admin", "ApiUser" });
+                }
+
+                await next();
+            });
+            MediaOAuth.BrowserOAuth.Use(app);
             app.UseAuthorization();
 
 
