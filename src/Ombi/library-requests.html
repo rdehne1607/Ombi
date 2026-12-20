@@ -13,7 +13,7 @@ document.querySelector("form").onsubmit=async e=>{
  e.preventDefault();
  const out=document.querySelector("pre"), data=Object.fromEntries(new FormData(e.target));
  data.seriesId=Number(data.seriesId);
- const token=localStorage.getItem("token");
+ const token=localStorage.getItem("id_token");
  if(!token){out.textContent="Sign in to Ombi first.";return}
  out.textContent="Working…";
  try{
