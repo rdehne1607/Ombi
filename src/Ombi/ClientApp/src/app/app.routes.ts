@@ -72,6 +72,16 @@ import { DiscoverActorComponent } from "./discover/components/actor/discover-act
 import { DiscoverSearchResultsComponent } from "./discover/components/search-results/search-results.component";
 
 
+// The backend independently enforces each operation on the accepted socket.
+async function privateInterface(): Promise<boolean> {
+    try {
+        const response = await fetch(new URL("interface/admin", document.baseURI), { cache: "no-store" });
+        return response.ok && (await response.json()) === true;
+    } catch {
+        return false;
+    }
+}
+
 export const routes: Routes = [
     { path: "*", component: PageNotFoundComponent },
     { path: "", redirectTo: "/discover", pathMatch: "full" },
@@ -98,6 +108,7 @@ export const routes: Routes = [
     },
     {
         path: "Settings",
+        canMatch: [privateInterface],
         component: SettingsComponent,
         canActivate: [AuthGuard],
         children: [
@@ -141,7 +152,8 @@ export const routes: Routes = [
         ]
     },
     { 
-        path: "Wizard", 
+        path: "Wizard",
+        canMatch: [privateInterface],
         children: [
             { path: "", component: WelcomeComponent },
             { path: "MediaServer", component: MediaServerComponent },
@@ -153,7 +165,8 @@ export const routes: Routes = [
         ]
     },
     { 
-        path: "usermanagement", 
+        path: "usermanagement",
+        canMatch: [privateInterface],
         children: [
             { path: "", component: UserManagementComponent, canActivate: [AuthGuard] },
             { path: "user", component: UserManagementUserComponent, canActivate: [AuthGuard] },

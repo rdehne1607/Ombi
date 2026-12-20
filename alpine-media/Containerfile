@@ -9,5 +9,6 @@ RUN chown 1000:1000 ClientApp/dist/browser/index.html
 LABEL org.opencontainers.image.source="https://github.com/rdehne1607/Ombi" \
       org.opencontainers.image.title="Ombi Alpine with native S3 and OAuth"
 USER 1000:1000
-EXPOSE 5000
+ENV OMBI_ADMIN_PORT=5001
+EXPOSE 5000 5001
 ENTRYPOINT ["dotnet", "Ombi.dll", "--host", "http://0.0.0.0:5000", "--storage", "/config"]

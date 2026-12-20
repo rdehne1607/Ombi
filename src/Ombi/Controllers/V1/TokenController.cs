@@ -172,6 +172,11 @@ namespace Ombi.Controllers.V1
         {
             var roles = await _userManager.GetRolesAsync(user);
 
+            if (!ListenerAccess.Private(HttpContext) && (roles.Contains(OmbiRoles.Admin) || roles.Contains("ApiUser")))
+            {
+                return Unauthorized();
+            }
+
             if (roles.Contains(OmbiRoles.Disabled))
             {
                 return new UnauthorizedResult();
@@ -341,6 +346,7 @@ namespace Ombi.Controllers.V1
 
                     if (isPlexAdmin)
                     {
+                        if (!ListenerAccess.Private(HttpContext)) return Unauthorized();
                         // Automatically import the Plex Admin
                         var userManagementSettings = await _userManagementSettings.GetSettingsAsync();
                         user = new OmbiUser

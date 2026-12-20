@@ -546,6 +546,7 @@ namespace Ombi.Controllers.V1
             }
             // Get the user
             var user = await UserManager.Users.FirstOrDefaultAsync(x => x.Id == ui.Id);
+            if (!ListenerAccess.Private(HttpContext) && ui.Id != User.FindFirst("Id")?.Value) return Error("Only your own account can be updated.");
             if (user == null)
             {
                 return Error("The user does not exist");

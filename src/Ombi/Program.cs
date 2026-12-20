@@ -177,7 +177,7 @@ namespace Ombi
                         // Set properties and call methods on options
                     });
                     webBuilder.PreferHostingUrls(true)
-                    .UseUrls(UrlArgs)
+                    .UseUrls(ListenerAccess.Bindings(UrlArgs))
                         .UseStartup<Startup>();
                 });
 

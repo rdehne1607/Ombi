@@ -167,15 +167,21 @@ namespace Ombi
             });
 
             app.UseMiddleware<ErrorHandlingMiddleware>();
-            app.UseMiddleware<ApiKeyMiddlewear>();
-            MediaOAuth.NativeSettings.Use(app);
             app.UseRouting();
+            app.Use(ListenerAccess.Filter);
+            app.UseMiddleware<ApiKeyMiddlewear>();
+            app.UseWhen(ListenerAccess.Private, branch => MediaOAuth.NativeSettings.Use(branch));
 
             app.UseAuthentication();
             app.Use(async (context, next) =>
             {
                 // Never forward a valid local Ombi session token to the provider.
-                if (context.Request.Path.StartsWithSegments("/api") && context.User.Identity?.IsAuthenticated != true &&
+                if (!ListenerAccess.Private(context) && ListenerAccess.Privileged(context.User))
+                {
+                    context.Response.StatusCode = 403;
+                    return;
+                }
+                if (ListenerAccess.Private(context) && context.Request.Path.StartsWithSegments("/api") && context.User.Identity?.IsAuthenticated != true &&
                     await MediaOAuth.ServiceOAuth.AcceptAsync(context.Request.Headers["Authorization"].ToString(), context.RequestAborted))
                 {
                     context.User = new System.Security.Principal.GenericPrincipal(
@@ -188,7 +194,7 @@ namespace Ombi
             app.UseAuthorization();
 
 
-            app.UseCors("MyPolicy");
+            app.UseWhen(ctx => !ListenerAccess.Private(ctx), branch => branch.UseCors("MyPolicy"));
             app.UseSwagger();
             app.UseSwaggerUI(c =>
             {
