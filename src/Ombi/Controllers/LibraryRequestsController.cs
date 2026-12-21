@@ -48,6 +48,11 @@ public sealed class LibraryRequestsController : ControllerBase
     public IActionResult Page()
     {
         if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("MEDIA_REQUEST_URL"))) return NotFound();
-        return Content(System.IO.File.ReadAllText(System.IO.Path.Combine(AppContext.BaseDirectory, "library-requests.html")), "text/html");
+        var nonce = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(24));
+        Response.Headers.CacheControl = "no-store";
+        Response.Headers.ContentSecurityPolicy =
+            $"default-src 'none'; connect-src 'self'; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+        var html = System.IO.File.ReadAllText(System.IO.Path.Combine(AppContext.BaseDirectory, "library-requests.html"));
+        return Content(html.Replace("<style>", $"<style nonce='{nonce}'>").Replace("<script>", $"<script nonce='{nonce}'>"), "text/html");
     }
 }

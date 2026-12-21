@@ -1,0 +1,7 @@
+# Base built with homelab-scim/Dockerfile. Use an isolated build context
+# containing only this file, the release assembly and the Angular browser output.
+ARG BASE=ombi-scim:local
+FROM ${BASE}
+LABEL org.opencontainers.image.source="https://github.com/rdehne1607/Ombi"
+COPY Ombi.dll /app/Ombi.dll
+COPY browser/ /app/ClientApp/dist/browser/

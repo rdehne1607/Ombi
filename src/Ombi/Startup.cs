@@ -140,6 +140,15 @@ namespace Ombi
                 sharedOptions.RequestPath = settings.BaseUrl;
             }
 
+#if !DEBUG
+            app.Use(async (context, next) =>
+            {
+                if (context.Request.Path.Equals(sharedOptions.RequestPath.Add("/index.html")))
+                    await BrowserPolicy.Serve(context);
+                else
+                    await next();
+            });
+#endif
             app.UseSpaStaticFiles(new StaticFileOptions(sharedOptions));
 
 
@@ -226,13 +235,15 @@ namespace Ombi
                 }
             });
 
+#if DEBUG
             app.UseSpa(spa =>
             {
                 spa.Options.SourcePath = "ClientApp";
-#if DEBUG
                 spa.UseProxyToSpaDevelopmentServer("http://localhost:3578");
-#endif
             });
+#else
+            app.Run(BrowserPolicy.Serve);
+#endif
 
         }
     }

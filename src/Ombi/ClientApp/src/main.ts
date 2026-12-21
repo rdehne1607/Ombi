@@ -97,6 +97,8 @@ import { RADARR_INITIALIZER } from "./app/state/radarr/radarr-initializer";
 // Routes
 import { routes } from "./app/app.routes";
 
+window["baseHref"] = new URL(document.baseURI).pathname.replace(/\/$/, "");
+
 // Factory functions
 export function HttpLoaderFactory(http: HttpClient, platformLocation: PlatformLocation) {
     const base = window["baseHref"];
@@ -142,6 +144,7 @@ bootstrapApplication(AppComponent, {
             }),
             NgxsModule.forRoot([CustomizationState, FeatureState, SonarrSettingsState, RadarrSettingsState], {
                 developmentMode: !environment.production,
+                compatibility: { strictContentSecurityPolicy: true },
             }),
             ...environment.production ? [] : [NgxsReduxDevtoolsPluginModule.forRoot()],
             // Angular Material modules
